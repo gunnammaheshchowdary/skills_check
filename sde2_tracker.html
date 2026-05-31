@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDE2 Prep Tracker</title>
+  
+  <!-- Load React -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  
+  <!-- Load Babel for in-browser JSX compilation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f9fafb;
+      --color-text-primary: #111827;
+      --color-text-secondary: #4b5563;
+      --color-text-tertiary: #9ca3af;
+      --color-border-secondary: #d1d5db;
+      --color-border-tertiary: #e5e7eb;
+    }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--color-background-primary);
+      color: var(--color-text-primary);
+    }
+    #root {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    * {
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const STORAGE_KEY = "sde2_roadmap_progress_v2";
+
+    /* ─── colour helpers ─── */
+    const diffColor = { easy: "#1D9E75", medium: "#EF9F27", hard: "#E24B4A" };
+    const diffBg    = { easy: "rgba(29,158,117,0.10)", medium: "rgba(239,159,39,0.10)", hard: "rgba(226,75,74,0.10)" };
+
+    /* ════════════════════════════════════════════════════════════════════
+       ROADMAP DATA
+    ════════════════════════════════════════════════════════════════════ */
+    const roadmap = [
+      {
+        id:"P1", name:"Foundations Sprint", weeks:"W1–3", color:"#1D9E75", bg:"rgba(29,158,117,0.1)",
+        topics:[
+          {
+            id:"P1T1", name:"C# Basic Concepts  ⚡ Checklist Review", time:"0.5 day",
+            subtopics:[
+              "Variables, data types & type casting",
+              "User input, operators & Math class",
+              "String manipulation (Format, Interpolation, StringBuilder)",
+              "Control flow – if/else, switch, ternary",
+              "Loops – for, foreach, while, do-while",
+              "Arrays & multi-dimensional arrays",
+              "Memory management – stack vs heap",
+              "Value types vs reference types",
+              "Garbage collector – GC generations, IDisposable, using",
+              "OOP – classes, objects, constructors, destructors",
+              "Inheritance, polymorphism, encapsulation, abstraction",
+              "Interfaces vs abstract classes",
+              "Exception handling – try/catch/finally, custom exceptions, filters",
+              "Logging basics – ILogger, log levels, structured logging",
+            ],
+            subLabs:{
+              5:{ title:"Array manipulation sprint", desc:"Write 5 array exercises: reverse in-place, find duplicates, rotate by k, merge two sorted arrays, and find the second largest element — no LINQ allowed." },
+              9:{ title:"Shape hierarchy", desc:"Model Circle, Rectangle, Triangle inheriting from abstract Shape. Override Area(), Perimeter(), and ToString(). Store in a List<Shape> and polymorphically call each method." },
+              12:{ title:"Custom exception chain", desc:"Create a domain exception hierarchy: AppException → ValidationException, NotFoundException, ConflictException. Throw and catch them with structured log messages at each catch level." },
+            },
+            labs:[
+              { title:"Student Grade Calculator", desc:"Console app that reads N students (name + scores for 5 subjects) from the keyboard, computes averages, assigns letter grades, identifies the class topper, and prints a formatted report. Covers: variables, loops, arrays, string formatting, Math, input parsing, exception handling, and ILogger.", stack:["C#","Console"], difficulty:"easy" },
+            ],
+          },
+          {
+            id:"P1T2", name:"C# Advanced Concepts", time:"3 days",
+            subtopics:[
+              "Generics & generic constraints",
+              "Delegates, Func, Action, Predicate",
+              "Events & event-driven patterns",
+              "LINQ – method syntax & query syntax",
+              "async/await & Task Parallel Library",
+              "Records, tuples & pattern matching (C# 9–12)",
+              "Nullable reference types & null-coalescing",
+              "Span<T>, Memory<T> & stackalloc for performance",
+              "Reflection & attributes",
+              "Extension methods & fluent APIs",
+            ],
+            subLabs:{
+              2:{ title:"Stock price alert (events)", desc:"Implement a StockMonitor that raises a PriceThresholdExceeded event. Wire up two subscribers (EmailAlert and SmsAlert) via multicast delegate. Demonstrate unsubscribing one handler at runtime." },
+              3:{ title:"LINQ data pipeline", desc:"Given a List<Order>, use LINQ to: filter by date range, group by customer, project to an anonymous DTO, sort by total descending, and paginate (Skip/Take). Then rewrite the same pipeline in query syntax." },
+              7:{ title:"Span<T> buffer parser", desc:"Parse a CSV line ('John,28,London') using Span<char> slices instead of string.Split. Measure allocations with dotnet-counters and compare vs the string version." },
+            },
+            labs:[
+              { title:"Async Data Processing Pipeline", desc:"Build a generic Pipeline<TIn,TOut> class that chains async transformation steps via Func<T,Task<T>> delegates. Feed it a list of raw JSON strings → deserialise → validate → enrich via a fake HTTP call → persist. Run steps concurrently with Task.WhenAll and add cancellation support.", stack:["C#",".NET 8","TPL"], difficulty:"medium" },
+              { title:"Fluent Query Builder", desc:"Design a FluentQueryBuilder<T> using method chaining, generic constraints (where T : class), expression trees for WhereBy(), OrderBy(), and Take(). Finish with a ToString() that renders a pseudo-SQL string. Unit-test each clause.", stack:["C#","Generics","Expressions"], difficulty:"medium" },
+            ],
+          },
+          {
+            id:"P1T3", name:"SOLID Principles in Practice", time:"2 days",
+            subtopics:[
+              "Single Responsibility – recognising code smells",
+              "Open/Closed – extension without modification",
+              "Liskov Substitution – proper inheritance contracts",
+              "Interface Segregation – fat vs lean interfaces",
+              "Dependency Inversion + IoC containers (.NET DI)",
+            ],
+            subLabs:{
+              1:{ title:"OCP discount engine", desc:"Start with a big if/else discount calculator. Refactor to a chain of IDiscountRule objects, each handling one promotion type. Add a new 'LoyaltyDiscount' rule without touching existing code." },
+            },
+            labs:[
+              { title:"Refactor the God-Class OrderProcessor", desc:"Given a 250-line OrderProcessor that validates orders, calculates tax, applies discounts, saves to DB, sends emails, and logs — refactor it into focused classes (OrderValidator, TaxCalculator, DiscountEngine, OrderRepository, NotificationService). Wire everything through .NET DI. Write before/after class diagrams in comments.", stack:["C#",".NET DI","xUnit"], difficulty:"medium" },
+            ],
+          },
+          {
+            id:"P1T4", name:"Design Patterns for SDE2", time:"3 days",
+            subtopics:[
+              "Creational: Factory, Abstract Factory, Builder, Singleton (thread-safe)",
+              "Structural: Decorator, Adapter, Facade, Proxy",
+              "Behavioral: Strategy, Observer, Chain of Responsibility, Command",
+              "Patterns in .NET (IOptions, ILogger, HttpClient factory)",
+              "Anti-patterns to avoid: God class, Anemic domain model",
+            ],
+            subLabs:{
+              0:{ title:"Thread-safe Singleton connection pool", desc:"Implement a DbConnectionPool singleton using Lazy<T> and a ConcurrentQueue<IDbConnection>. Expose Acquire() / Release() methods. Write a multi-threaded test that acquires 20 connections concurrently and verifies only one pool instance exists." },
+              1:{ title:"Logging decorator chain", desc:"Build a Logger class. Wrap it with a TimingDecorator (adds elapsed ms), then a CachingDecorator (suppresses duplicate identical log lines within 1 s). Chain them via constructor injection." },
+              2:{ title:"Command + undo stack", desc:"Model a text editor with typed commands (InsertText, DeleteText, BoldSelection). Implement an UndoStack using the Command pattern. Support undo/redo up to 50 operations." },
+            },
+            labs:[
+              { title:"Pluggable Notification System", desc:"Build a NotificationService that sends via Email, SMS, and Push. Use: Factory (create channel by string key from config), Strategy (each channel is an INotificationStrategy), Observer (subscribers register for specific event types), and Builder (construct NotificationMessage with fluent API). All channels are configurable from appsettings.json via IOptions.", stack:["C#",".NET 8","IOptions"], difficulty:"medium" },
+              { title:"API Client Proxy & Facade", desc:"Create a Facade over three separate microservice clients (OrderClient, InventoryClient, ShippingClient). Add a Proxy layer that: caches GET responses for 30s, retries on 503, and logs every outbound call. Use IHttpClientFactory for the actual HTTP calls.", stack:["C#","HttpClient","Polly"], difficulty:"medium" },
+            ],
+          },
+          {
+            id:"P1T5", name:"SQL & Database Fundamentals", time:"3 days",
+            subtopics:[
+              "SQL core concepts – DDL, DML, DCL, TCL",
+              "Data types, constraints (PK, FK, UNIQUE, CHECK, NOT NULL)",
+              "SQL Joins – INNER, LEFT, RIGHT, FULL, CROSS, SELF",
+              "Subqueries, CTEs & window functions (ROW_NUMBER, RANK, LEAD, LAG)",
+              "Indexing – clustered vs non-clustered, composite, covering indexes",
+              "Transactions – BEGIN, COMMIT, ROLLBACK, SAVEPOINT",
+              "Isolation levels – READ UNCOMMITTED to SERIALIZABLE",
+              "Normalisation – 1NF, 2NF, 3NF, BCNF + when to denormalise",
+              "ACID properties – atomicity, consistency, isolation, durability",
+              "Sharding & horizontal partitioning strategies",
+              "MongoDB core concepts – documents, collections, BSON",
+              "MongoDB CRUD, aggregation pipeline, indexes",
+              "When SQL vs NoSQL – decision framework",
+            ],
+            subLabs:{
+              2:{ title:"Join puzzle set", desc:"On a sample e-commerce schema (Customers, Orders, Products, OrderItems), write 8 queries: customers with no orders (LEFT + NULL check), top 5 customers by revenue (INNER + GROUP BY), self-join on employees reporting hierarchy, and a CROSS JOIN calendar generator." },
+              3:{ title:"Window function analytics", desc:"Using the same schema, write queries using ROW_NUMBER() to paginate orders per customer, RANK() to find the top product per category, LAG() to compute month-over-month revenue change, and a running total with SUM() OVER()." },
+              4:{ title:"Index performance lab", desc:"Insert 500k rows into an Orders table. Run EXPLAIN ANALYZE on a date-range query without indexes, then add a composite index on (customer_id, order_date, status). Measure and document the before/after query plan cost." },
+              6:{ title:"Isolation levels experiment", desc:"Open two Postgres sessions. Set one to READ COMMITTED and one to SERIALIZABLE. Demonstrate a dirty read, non-repeatable read, and phantom read scenario. Document which isolation level prevents each." },
+              10:{ title:"MongoDB aggregation pipeline", desc:"Import a sample products JSON dataset into MongoDB. Write aggregation pipelines to: group by category with average price, filter products above a price threshold, unwind a tags array and count tag frequencies, and sort + project to a clean DTO shape." },
+            },
+            labs:[
+              { title:"Library Management System – Schema & Queries", desc:"Design and implement a normalised Library DB (Books, Authors, Members, Loans, Fines). Write: DDL with all constraints, 10 JOIN queries (overdue loans, most borrowed books, member history), 3 window function reports (ranking authors by borrow count), a stored procedure for issuing a loan (with transaction + rollback on duplicate), and composite indexes. Run EXPLAIN ANALYZE before/after indexing.", stack:["PostgreSQL","SQL"], difficulty:"medium" },
+              { title:"E-commerce Sharding Design", desc:"Take the Library schema and redesign it for 10M members. Decide shard key, split the Members table into shards by member_id % 4. Simulate with 4 separate Postgres schemas. Write a router function that directs queries to the correct shard. Document trade-offs (cross-shard joins, rebalancing).", stack:["PostgreSQL","MongoDB"], difficulty:"hard" },
+            ],
+          },
+          {
+            id:"P1T6", name:"Git, CI/CD & DevOps Tools", time:"2 days",
+            subtopics:[
+              "Git branching strategies – Gitflow, trunk-based development",
+              "Squash, rebase, cherry-pick, conflict resolution",
+              "GitHub Actions – build, test & publish pipeline",
+              "Docker – Dockerfile, multi-stage builds for .NET",
+              "Docker Compose – multi-container local setup",
+              "Kubernetes core concepts – pods, deployments, services, namespaces",
+              "K8s – ConfigMaps, Secrets, resource limits",
+              "K8s – rolling updates, health probes (liveness, readiness)",
+              "Helm basics – chart structure, values, releases",
+              "Azure Kubernetes Service (AKS) deployment overview",
+            ],
+            subLabs:{
+              3:{ title:"Multi-stage .NET Dockerfile", desc:"Write a 3-stage Dockerfile: (1) sdk stage to restore + build, (2) publish stage, (3) runtime stage with aspnet base. Verify the final image is under 250 MB. Add a .dockerignore file." },
+              5:{ title:"K8s deployment from scratch", desc:"Without using any templates, write Deployment.yaml, Service.yaml, and ConfigMap.yaml for a .NET API. Apply to a local minikube cluster. Verify rollout, exec into the pod, and check env vars are injected from ConfigMap." },
+            },
+            labs:[
+              { title:"Full CI/CD Pipeline for a .NET API", desc:"Create a GitHub Actions workflow with 4 jobs: (1) build + run xUnit tests, (2) run SonarCloud static analysis, (3) build & push Docker image to Docker Hub, (4) deploy to a local minikube cluster via kubectl. Add branch protection so main requires all jobs green.", stack:["GitHub Actions","Docker","minikube"], difficulty:"medium" },
+              { title:"Helm Chart + AKS Deployment", desc:"Package the .NET API as a Helm chart (templates for Deployment, Service, HPA, Ingress). Use values.yaml to toggle replicas and image tag. Deploy to AKS with helm upgrade --install. Configure liveness probe on /health and readiness on /ready. Simulate a rolling update by bumping the image tag.", stack:["Helm","AKS","Kubernetes"], difficulty:"hard" },
+            ],
+          },
+        ],
+      },
+      {
+        id:"P2", name:".NET Web API Mastery", weeks:"W4–6", color:"#3B8BD4", bg:"rgba(59,139,212,0.1)",
+        topics:[
+          {
+            id:"P2T1", name:"REST API Design & Best Practices", time:"2 days",
+            subtopics:[
+              "Resource naming conventions & HTTP verb semantics",
+              "Status codes – 2xx / 4xx / 5xx proper usage",
+              "API versioning strategies (URL, header, query param)",
+              "HATEOAS basics",
+              "OpenAPI / Swagger with Swashbuckle",
+              "Minimal APIs vs Controller-based – when to use which",
+              "Request validation with FluentValidation",
+              "API response envelope patterns",
+            ],
+            subLabs:{
+              2:{ title:"Versioning comparison", desc:"Implement the same /products endpoint in all three versioning styles (URL prefix, query param, Accept header). Document the trade-offs. Write an integration test that calls each version and asserts different response shapes." },
+              6:{ title:"FluentValidation rule chain", desc:"Write a CreateOrderValidator with: required fields, price must be > 0, quantity between 1–100, delivery date must be in the future, and at least one line item. Test all failure cases with xUnit." },
+            },
+            labs:[
+              { title:"Versioned Product Catalog API", desc:"Build a Product Catalog .NET 8 Web API with v1 (basic fields) and v2 (adds tags + media). Implement URL versioning, proper status codes for all CRUD operations (201 with Location header on create, 204 on delete), FluentValidation, auto-generated Swagger UI with examples and XML comments, and a Minimal API endpoint alongside a controller for comparison.", stack:[".NET 8","Swashbuckle","FluentValidation"], difficulty:"easy" },
+            ],
+          },
+          {
+            id:"P2T2", name:"Authentication & Authorization", time:"3 days",
+            subtopics:[
+              "JWT – structure, signing algorithms, validation",
+              "OAuth 2.0 flows – Auth code, Client credentials, PKCE",
+              "ASP.NET Core Identity – setup & customisation",
+              "Role-based & claim-based authorization",
+              "Policy-based authorization with requirements",
+              "API key authentication middleware",
+              "Refresh token rotation & revocation",
+              "OpenID Connect basics",
+            ],
+            subLabs:{
+              0:{ title:"JWT anatomy exercise", desc:"Manually decode 3 JWT tokens using jwt.io. Identify header, payload, and signature. Then write a unit test that validates expiry, audience, issuer, and a custom 'tenantId' claim using JwtSecurityTokenHandler directly." },
+              6:{ title:"Refresh token rotation", desc:"Extend the auth API to issue a refresh token (stored hashed in DB). Implement a /auth/refresh endpoint that validates the old token, invalidates it (rotation), and issues a new pair. Add a /auth/revoke endpoint to log out all sessions." },
+            },
+            labs:[
+              { title:"Secure Multi-Tenant API", desc:"Build an Auth API with: JWT access tokens (15-min expiry), refresh token rotation (stored hashed in Postgres), ASP.NET Core Identity for user management, a TenantIsolationMiddleware that reads tenantId from JWT claims and scopes all DB queries, role-based (Admin/User/ReadOnly) + policy-based (CanDeleteOrders) authorization, and an API-key fallback for machine-to-machine calls. Include token revocation via Redis.", stack:[".NET 8","JWT","Redis","PostgreSQL"], difficulty:"hard" },
+            ],
+          },
+          {
+            id:"P2T3", name:"Middleware, Filters & Pipeline", time:"2 days",
+            subtopics:[
+              "ASP.NET Core request pipeline – middleware order matters",
+              "Custom middleware – logging, correlation IDs, rate limiting",
+              "Action filters, result filters, exception filters",
+              "Global exception handling with ProblemDetails (RFC 7807)",
+              "Request/response compression",
+              "Output caching middleware",
+              "Short-circuit middleware patterns",
+            ],
+            subLabs:{
+              1:{ title:"Correlation ID middleware", desc:"Write a CorrelationIdMiddleware that reads X-Correlation-Id from the request header (or generates a new GUID if absent), adds it to ILogger scope, and echoes it back in the response header. Verify it appears in all log entries for a single request." },
+              6:{ title:"IP whitelist short-circuit", desc:"Write an IpWhitelistMiddleware that reads allowed CIDRs from config, checks the client IP on every request, and returns 403 immediately without hitting any controller — no filters, no exceptions." },
+            },
+            labs:[
+              { title:"Observability Middleware Stack", desc:"Layer 4 custom middlewares in the correct pipeline order: (1) CorrelationId injection, (2) Structured request/response logging with Serilog (log verb, path, status, duration), (3) GlobalExceptionHandler returning RFC 7807 ProblemDetails for all unhandled exceptions, (4) Rate-limiting middleware (10 req/s per IP using token bucket). Add an [AuditLog] action filter that records who called what to a separate audit table.", stack:[".NET 8","Serilog","Redis"], difficulty:"medium" },
+            ],
+          },
+          {
+            id:"P2T4", name:"Data Access – EF Core & Dapper", time:"3 days",
+            subtopics:[
+              "EF Core – DbContext lifetime, change tracking, SaveChanges",
+              "Repository & Unit of Work patterns",
+              "Code-first migrations & seeding strategies",
+              "N+1 problem – detection and fix with Include/ThenInclude",
+              "Dapper for performance-critical queries",
+              "Optimistic vs pessimistic concurrency",
+              "Connection resiliency with Polly + EF Core ExecutionStrategy",
+              "Bulk operations – EFCore.BulkExtensions",
+            ],
+            subLabs:{
+              3:{ title:"N+1 detective lab", desc:"Create a Blog with Posts and Comments. Write a naive loop that loads each post then queries comments separately. Use MiniProfiler or EF Core logging to see N+1 queries. Fix with Include/ThenInclude and a projection query. Document the query count before/after." },
+              5:{ title:"Optimistic concurrency conflict", desc:"Add a RowVersion byte[] to a Product entity. Simulate two concurrent users loading the same product, both updating the price, and the second save throwing a DbUpdateConcurrencyException. Handle it gracefully with a 409 Conflict response." },
+            },
+            labs:[
+              { title:"Blog Platform Data Layer", desc:"Implement a Blog API (Posts, Authors, Tags, Comments) using EF Core for writes and Dapper for read-heavy analytics queries. Include: generic Repository<T> + UoW, code-first migrations with seed data, fix a deliberate N+1 bug (posts + authors query), optimistic concurrency on Post.RowVersion, a Dapper 'popular posts last 30 days' report query, and Polly retry policy wrapping all DB calls (transient fault simulation).", stack:[".NET 8","EF Core","Dapper","PostgreSQL","Polly"], difficulty:"hard" },
+              { title:"Bulk Import Service", desc:"Build a CSV import endpoint that accepts 10k–100k rows. Compare four approaches: (1) EF Core SaveChanges per row, (2) EF Core batched SaveChanges, (3) EFCore.BulkExtensions BulkInsert, (4) Dapper + TVP. Benchmark with BenchmarkDotNet and produce a comparison report.", stack:["EF Core","Dapper","BenchmarkDotNet"], difficulty:"hard" },
+            ],
+          },
+          {
+            id:"P2T5", name:"Caching & Performance", time:"2 days",
+            subtopics:[
+              "IMemoryCache – eviction policies, size limits",
+              "Distributed cache with Redis (IDistributedCache + StackExchange.Redis)",
+              "Cache-aside, write-through, write-behind patterns",
+              "Response caching vs output caching",
+              "ETags and conditional GET",
+              "BenchmarkDotNet profiling",
+              "dotnet-counters & Application Performance Monitoring",
+            ],
+            subLabs:{
+              4:{ title:"ETag implementation", desc:"Add ETag support to the GET /products/{id} endpoint. Compute ETag as MD5 of the serialised response. Return 304 Not Modified when the client sends a matching If-None-Match header. Test with curl." },
+            },
+            labs:[
+              { title:"Three-Layer Cache Product API", desc:"Add a layered cache strategy to the Product API: L1 = IMemoryCache (1 min TTL, size-capped), L2 = Redis with sliding expiry, L3 = PostgreSQL. Implement cache-aside for reads and cache invalidation on write (delete both L1 + L2 keys). Add ETag support on GET endpoints. Benchmark with BenchmarkDotNet: measure p50/p99 latency with and without each cache layer under 500 concurrent requests.", stack:[".NET 8","Redis","BenchmarkDotNet"], difficulty:"medium" },
+            ],
+          },
+          {
+            id:"P2T6", name:"Testing – Unit, Integration, Contract", time:"3 days",
+            subtopics:[
+              "xUnit / MSTest – test anatomy, lifecycle, parallelism",
+              "Mocking with Moq / NSubstitute",
+              "Test doubles – stub, mock, spy, fake",
+              "Integration testing with WebApplicationFactory",
+              "TestContainers for real DB testing (Postgres, Redis)",
+              "Contract testing basics (Pact)",
+              "Code coverage thresholds & mutation testing (Stryker)",
+            ],
+            subLabs:{
+              2:{ title:"Spy vs mock exercise", desc:"Write three tests for an EmailService: (1) use a Stub that always returns true, (2) use a Mock (Moq) to verify SendAsync was called exactly once with a specific email address, (3) use a Fake (in-memory implementation). Explain when you'd choose each." },
+              6:{ title:"Stryker mutation run", desc:"Run Stryker.NET on the OrderService test suite. Review the mutation score. Write tests to kill the surviving mutants (boundary conditions, null checks, operator flips). Target > 85% mutation score." },
+            },
+            labs:[
+              { title:"Full Test Suite for Order API", desc:"Write a complete test suite: (1) Unit tests for OrderService with all dependencies mocked via Moq — happy path + 5 edge cases, (2) Integration tests using WebApplicationFactory + TestContainers spinning up real Postgres + Redis containers — test the full HTTP request cycle, (3) A Pact consumer contract test asserting the shape of the Order response from the Inventory service. Set a coverage gate of 80% lines and run Stryker for mutation score.", stack:["xUnit","Moq","TestContainers","Pact","Stryker"], difficulty:"hard" },
+            ],
+          },
+        ],
+      },
+      {
+        id:"P3", name:"Azure Cloud Platform", weeks:"W7–8", color:"#00A4EF", bg:"rgba(0,164,239,0.1)",
+        topics:[
+          {
+            id:"P3T1", name:"Azure Core Services", time:"3 days",
+            subtopics:[
+              "Azure App Service – deployment slots, scaling (manual/auto), custom domains",
+              "App Service – configuration, connection strings, health checks",
+              "Azure Functions – triggers (HTTP, timer, queue, blob, Service Bus)",
+              "Azure Functions – input/output bindings, Durable Functions",
+              "Azure Storage – Blob (tiers, SAS, lifecycle), Queue, Table, Files",
+              "Azure Service Bus – queues vs topics, subscriptions, sessions",
+              "Service Bus – dead-letter queue, message lock, retry policies",
+              "Azure Key Vault – secrets, keys, certificates, access policies",
+              "Key Vault + Managed Identity integration in .NET",
+              "Azure Application Insights – telemetry, custom events, dependencies",
+              "App Insights – distributed tracing, alerts, dashboards, KQL queries",
+            ],
+            subLabs:{
+              0:{ title:"Deployment slot swap", desc:"Deploy the .NET API to an Azure App Service with staging and production slots. Deploy a new version to staging, run smoke tests, then do a slot swap with zero downtime. Roll back by swapping again." },
+              3:{ title:"Durable Function fan-out", desc:"Build a Durable Function that orchestrates a fan-out: one orchestrator calls 5 activity functions in parallel (each simulates a microservice call), then an aggregator activity collects the results. Monitor execution in the Azure portal." },
+              10:{ title:"KQL query lab", desc:"Write 5 KQL queries in App Insights: (1) all failed requests in last 1 hour, (2) average response time by endpoint, (3) exceptions by type grouped by day, (4) custom event count by user, (5) a dependency call failure rate heatmap." },
+            },
+            labs:[
+              { title:"Serverless Document Processing Pipeline", desc:"Build an end-to-end pipeline: (1) Blob trigger Function fires when a PDF is uploaded to Storage, (2) Function reads the PDF, calls Azure AI Document Intelligence, extracts text, (3) publishes a message to Service Bus topic, (4) a Service Bus trigger Function consumes it, calls OpenAI to summarise, (5) saves result to Cosmos DB, (6) all secrets (connection strings, API keys) come from Key Vault via Managed Identity. Instrument the entire flow with App Insights custom events.", stack:["Azure Functions","Service Bus","Blob Storage","Key Vault","App Insights"], difficulty:"hard" },
+              { title:"App Service Production Setup", desc:"Deploy the .NET Blog API to App Service: configure slots (staging/prod), add auto-scaling rule (scale out at 70% CPU), set all connection strings via App Service config (not code), wire health check endpoint, configure App Insights SDK, and write a Bicep template that provisions the whole resource group.", stack:["App Service","Azure Monitor","Bicep"], difficulty:"medium" },
+            ],
+          },
+          {
+            id:"P3T2", name:"Azure Identity, Auth & Security", time:"2 days",
+            subtopics:[
+              "Microsoft Entra ID (Azure AD) – tenants, users, groups, app registrations",
+              "Managed Identity – system-assigned vs user-assigned",
+              "Authentication flows – MSAL, device code, client credentials",
+              "Azure AD B2C – user flows, custom policies",
+              "RBAC – built-in roles, custom roles, scope levels",
+              "Azure Policies – definition, assignment, compliance, remediation",
+              "Conditional Access basics",
+              "OAuth 2.0 with Entra ID in ASP.NET Core (Microsoft.Identity.Web)",
+            ],
+            subLabs:{
+              1:{ title:"Managed Identity Key Vault access", desc:"Assign a system-assigned Managed Identity to an App Service. Grant it the 'Key Vault Secrets User' role. Access a secret from .NET code using DefaultAzureCredential — zero credentials in code. Verify it fails if the role is removed." },
+              4:{ title:"Custom RBAC role", desc:"Create a custom RBAC role 'API Reader' that allows only Microsoft.Web/sites/Read and list it at the resource group scope. Assign it to a service principal and verify it cannot do deployments." },
+            },
+            labs:[
+              { title:"Zero-Credential Secure Multi-Tenant App", desc:"Refactor the Blog API to: (1) authenticate users via Entra ID (Microsoft.Identity.Web), (2) use Managed Identity to access Key Vault (no connection strings in app settings), (3) use Managed Identity to connect to Azure SQL (no passwords), (4) implement RBAC so 'ContentEditor' role can POST/PUT but not DELETE, (5) write an Azure Policy that denies deploying resources without tags. Demonstrate the full auth flow in Postman.", stack:["Entra ID","Managed Identity","Microsoft.Identity.Web","Azure SQL"], difficulty:"hard" },
+            ],
+          },
+          {
+            id:"P3T3", name:"Azure AI Services & Foundry", time:"2 days",
+            subtopics:[
+              "Azure AI Foundry – project setup, model catalog, deployments",
+              "Azure OpenAI Service – models (GPT-4o, o-series), endpoints, quotas",
+              "Azure OpenAI – completions API, chat completions, embeddings API",
+              "Azure AI Services overview – Vision, Speech, Language, Document Intelligence",
+              "Azure AI Search – indexes, indexers, skillsets, semantic ranking",
+              "Content Safety API – harm categories, severity levels",
+              "Responsible AI principles & fairness checklist",
+              "Cost management – token budgets, PTU vs PAYG",
+            ],
+            subLabs:{
+              4:{ title:"AI Search index pipeline", desc:"Create an Azure AI Search index over a set of product JSON files. Build a skillset that: extracts key phrases (built-in skill), translates descriptions to English (custom skill using Azure Translator), and adds semantic ranking. Query with both keyword and vector search." },
+              5:{ title:"Content Safety filter", desc:"Build a .NET middleware that passes every user prompt through the Azure Content Safety API before forwarding to the LLM. Return a 400 with a safe message if any category (Hate, Violence, SelfHarm, Sexual) exceeds severity 2." },
+            },
+            labs:[
+              { title:"Intelligent Document Analyser", desc:"Deploy GPT-4o and an embedding model in Azure AI Foundry. Build a .NET API that: (1) accepts PDF upload, (2) extracts text via Document Intelligence, (3) chunks it and indexes embeddings into Azure AI Search, (4) exposes a /ask endpoint that does semantic vector search + GPT-4o synthesis, (5) passes all user inputs through Content Safety API, (6) tracks token usage and cost per request in App Insights. Add a simple chat UI with streaming SSE responses.", stack:["Azure OpenAI","AI Foundry","AI Search","Content Safety","App Insights"], difficulty:"hard" },
+            ],
+          },
+        ],
+      },
+      {
+        id:"P4", name:"System Design & Architecture", weeks:"W9–11", color:"#7F77DD", bg:"rgba(127,119,221,0.1)",
+        topics:[
+          {
+            id:"P4T1", name:"Microservices Architecture", time:"3 days",
+            subtopics:[
+              "Monolith to microservice decomposition strategies",
+              "Domain-driven design – bounded contexts, aggregates, domain events",
+              "API Gateway pattern – YARP, Ocelot",
+              "Service-to-service communication – sync (gRPC) vs async (messaging)",
+              "Saga pattern – choreography vs orchestration",
+              "Circuit breaker, bulkhead, retry with Polly",
+              "Health checks & Kubernetes readiness/liveness probes",
+            ],
+            subLabs:{
+              2:{ title:"YARP reverse proxy setup", desc:"Configure YARP as an API gateway routing /orders/* → OrderService and /inventory/* → InventoryService. Add JWT validation at the gateway level, rate-limiting per route, and a request transform that injects a X-Forwarded-User header." },
+              4:{ title:"Saga orchestration", desc:"Implement a PlaceOrder saga with Compensating transactions: (1) ReserveInventory, (2) ChargePayment, (3) ScheduleShipping. Simulate a payment failure and verify inventory reservation is compensated (rolled back)." },
+            },
+            labs:[
+              { title:"E-Commerce Microservices – Order + Inventory", desc:"Split a monolith into two services. OrderService: .NET 8 API, Postgres, publishes OrderPlaced event to Azure Service Bus. InventoryService: .NET 8 API, Postgres, subscribes to OrderPlaced, reserves stock, publishes StockReserved or StockInsufficient. Add YARP as API gateway with JWT auth. Wire Polly circuit breaker on the sync gRPC stock-check call. Deploy both to K8s with health probes.", stack:[".NET 8","YARP","gRPC","Service Bus","Polly","K8s"], difficulty:"hard" },
+            ],
+          },
+          {
+            id:"P4T2", name:"Message Queues & Event-Driven Design", time:"2 days",
+            subtopics:[
+              "Message broker concepts – queues vs topics vs streams",
+              "RabbitMQ – exchanges, routing keys, dead-letter queues",
+              "Kafka – partitions, offsets, consumer groups, log compaction",
+              "Azure Service Bus vs Azure Event Hub vs Event Grid",
+              "Outbox pattern for reliable event publishing",
+              "Event sourcing basics",
+              "CQRS – read/write model separation",
+            ],
+            subLabs:{
+              1:{ title:"RabbitMQ dead-letter lab", desc:"Publish 10 messages to a RabbitMQ queue. Make the consumer deliberately reject 3 with requeue=false. Verify they land in the dead-letter exchange. Write a dead-letter processor that logs and re-routes them." },
+              5:{ title:"Event sourcing ledger", desc:"Model a BankAccount using event sourcing: events are DepositMade, WithdrawalMade, AccountFrozen. Store events as JSON rows in Postgres. Replay the event stream to reconstruct current balance and last 5 transactions. Never mutate the events table." },
+            },
+            labs:[
+              { title:"Order Notification System (Outbox Pattern)", desc:"Build an OrderService that uses the Transactional Outbox pattern: save the order + an OutboxMessage in one EF Core transaction. A BackgroundService polls the Outbox table and publishes to Azure Service Bus. A separate NotificationService subscribes, sends email via SendGrid, and updates a delivery receipt. Handle duplicate messages idempotently using a ProcessedMessages table.", stack:[".NET 8","EF Core","Service Bus","SendGrid"], difficulty:"hard" },
+              { title:"CQRS Read/Write Split", desc:"Refactor the Product API with CQRS using MediatR: Commands (Create/Update/Delete) go to Postgres via EF Core, Queries (GetById, Search, List) go to a denormalised read model in Redis updated by domain events. Add a real-time SignalR push to browsers when a product price changes.", stack:["MediatR","Redis","SignalR","PostgreSQL"], difficulty:"hard" },
+            ],
+          },
+          {
+            id:"P4T3", name:"Database Design & Advanced Patterns", time:"3 days",
+            subtopics:[
+              "Normalisation vs denormalisation trade-offs",
+              "Advanced indexing – partial, filtered, covering, index hints",
+              "Query optimisation – EXPLAIN ANALYZE, query plans",
+              "ACID vs BASE, CAP theorem practical implications",
+              "Sharding & partitioning – hash vs range strategies",
+              "Read replicas & eventual consistency",
+              "Multi-model databases – when to use Cosmos DB, MongoDB, Redis",
+              "Database per service pattern in microservices",
+            ],
+            subLabs:{
+              1:{ title:"Index strategy lab", desc:"On a 1M-row Orders table, run EXPLAIN ANALYZE on 5 different query patterns. Add partial index (WHERE status='pending'), filtered index (WHERE deleted=false), and a covering index. Document query cost reduction for each." },
+              5:{ title:"Read replica lag experiment", desc:"Set up Postgres with streaming replication to a read replica. Write a test that inserts a row and immediately queries the replica. Measure replication lag under load. Implement a 'read-your-own-writes' strategy using session pinning." },
+            },
+            labs:[
+              { title:"Social Feed Database Design & Optimisation", desc:"Design a Twitter-like schema (Users, Posts, Follows, Likes, FeedItems). (1) Implement cursor-based pagination instead of OFFSET, (2) add covering indexes for the timeline query, (3) pre-compute a fan-out feed using a Redis Sorted Set (score=timestamp), (4) run EXPLAIN ANALYZE on the 'get timeline' query and reduce cost by 90%, (5) model a Cosmos DB alternative for the feed and compare cold/warm read latency.", stack:["PostgreSQL","Redis","Cosmos DB"], difficulty:"hard" },
+            ],
+          },
+          {
+            id:"P4T4", name:"System Design Interview Framework", time:"4 days",
+            subtopics:[
+              "Requirements clarification checklist (functional & non-functional)",
+              "Capacity estimation – QPS, storage, bandwidth, latency SLAs",
+              "API design in interviews – REST vs gRPC vs GraphQL",
+              "High-level design to low-level design flow",
+              "Practice: URL shortener & rate limiter",
+              "Practice: Notification system & news feed",
+              "Practice: Distributed cache & CDN design",
+              "Drawing & communicating diagrams under time pressure",
+            ],
+            subLabs:{
+              4:{ title:"URL shortener – implement it", desc:"After designing it on paper, implement a working URL shortener: base62 encoding, Postgres for persistence, Redis for hot-URL cache, rate-limiting on the shorten endpoint, and a redirect endpoint that logs analytics asynchronously." },
+              5:{ title:"Rate limiter – implement it", desc:"Implement a sliding-window rate limiter in Redis (sorted set of timestamps). Expose it as a .NET middleware. Test: 10 requests/min limit, burst of 15 requests, verify correct 429 responses and X-RateLimit-Remaining headers." },
+            },
+            labs:[
+              { title:"Timed Design Sessions (×3)", desc:"Three 45-minute solo design sessions — one per day. Day 1: URL shortener (read-heavy, global scale). Day 2: Push notification system (fan-out, millions of devices). Day 3: Twitter news feed (write-heavy, celebrity problem). For each: clarify requirements (5 min) → estimate capacity (5 min) → HLD (15 min) → LLD (15 min) → failure scenarios (5 min). Record yourself. Review playback and self-score on a rubric.", stack:["Paper/Whiteboard","Any language"], difficulty:"hard" },
+            ],
+          },
+        ],
+      },
+      {
+        id:"P5", name:"Python & Agentic AI Development", weeks:"W12–18", color:"#EF9F27", bg:"rgba(239,159,39,0.1)",
+        topics:[
+          {
+            id:"P5T1", name:"Python for Backend Developers", time:"3 days",
+            subtopics:[
+              "Python data structures & comprehensions",
+              "OOP – classes, dataclasses, pydantic models",
+              "async/await with asyncio – event loop mental model",
+              "Type hints & mypy static analysis",
+              "FastAPI – routes, dependency injection, middleware, background tasks",
+              "Virtual envs, pip, uv package manager",
+              "Python project layout best practices",
+            ],
+            subLabs:{
+              2:{ title:"Async concurrency exercise", desc:"Fetch 20 URLs concurrently using asyncio.gather. Compare total time vs sequential requests. Then add a semaphore to cap concurrency at 5. Draw a timeline diagram of the event loop." },
+              4:{ title:"FastAPI dependency injection", desc:"Build a /reports endpoint that: (1) injects a DB session via Depends, (2) injects a current user via a reusable Depends(get_current_user), (3) injects a pagination DTO (page, page_size) via Depends. Write a test that overrides get_current_user with a fake." },
+            },
+            labs:[
+              { title:"FastAPI Task Manager API", desc:"Build a fully async FastAPI app: Tasks (CRUD), Users, Tags. Use async SQLAlchemy with PostgreSQL, Pydantic v2 models for request/response validation, JWT auth (python-jose), dependency injection for DB session + current user, background tasks for async email on task assignment, and pytest + httpx for integration tests. Mirror the structure of your .NET API — spot the parallels.", stack:["FastAPI","SQLAlchemy","Pydantic v2","PostgreSQL","pytest"], difficulty:"medium" },
+            ],
+          },
+          {
+            id:"P5T2", name:"LLM Fundamentals & Prompt Engineering", time:"3 days",
+            subtopics:[
+              "Transformer basics – tokens, embeddings, attention (intuition)",
+              "Temperature, top-p, top-k, presence/frequency penalty",
+              "Context windows, token budgets & prompt compression",
+              "Prompt patterns – few-shot, chain-of-thought, ReAct, self-consistency",
+              "Structured outputs – JSON mode, tool/function calling",
+              "Anthropic Claude API & OpenAI API – SDK usage patterns",
+              "Cost estimation, batching & caching for LLM calls",
+            ],
+            subLabs:{
+              1:{ title:"Parameter sensitivity experiment", desc:"Send the same creative prompt 10 times each at temperature 0.0, 0.5, 1.0, and 1.5. Tabulate output diversity. Then repeat for a fact-retrieval prompt. Write conclusions on when to use high vs low temperature." },
+              3:{ title:"Chain-of-thought vs direct prompting", desc:"Pick 5 multi-step math/logic problems. Compare: (a) direct answer prompt, (b) 'think step by step' CoT prompt, (c) few-shot CoT with 2 worked examples. Record accuracy and token usage for each approach." },
+            },
+            labs:[
+              { title:"Intelligent Resume Screener", desc:"Build a FastAPI service that: accepts a PDF resume + job description, extracts text, sends to Claude API with a few-shot prompt requesting structured JSON output (skills, experience_years, match_score, missing_requirements), validates output with Pydantic, and returns the parsed result. Add cost tracking (log token usage per request). Compare Claude Sonnet vs GPT-4o-mini on 10 resumes: accuracy, cost, latency.", stack:["FastAPI","Anthropic SDK","OpenAI SDK","Pydantic"], difficulty:"medium" },
+            ],
+          },
+          {
+            id:"P5T3", name:"LangChain & LangGraph", time:"4 days",
+            subtopics:[
+              "LangChain LCEL – chains, runnables, composability",
+              "Chat models, prompt templates, output parsers",
+              "Memory types – buffer, summary, entity memory",
+              "LangGraph – nodes, edges, state schema",
+              "Conditional branching & cycles in graphs",
+              "Human-in-the-loop checkpointing & interrupts",
+              "Streaming responses (token & event streaming)",
+            ],
+            subLabs:{
+              3:{ title:"LangGraph state machine", desc:"Build a 3-node graph: Planner node → Executor node → Verifier node. Verifier has a conditional edge: if confidence < 0.8 loop back to Planner (max 3 loops), else go to END. Add a SqliteSaver checkpointer to persist state between runs." },
+              6:{ title:"SSE streaming endpoint", desc:"Wrap a LangGraph agent in a FastAPI /stream endpoint that sends token-by-token Server-Sent Events. Build a minimal HTML frontend with EventSource that renders tokens as they arrive." },
+            },
+            labs:[
+              { title:"Multi-Step Research Agent (LangGraph)", desc:"Build a LangGraph agent with 4 nodes: (1) QueryPlanner — decomposes a research question into 3 sub-queries, (2) WebSearch — calls a search tool for each sub-query, (3) Summariser — condenses each result, (4) Validator — scores coherence and loops back if < 0.75. Add entity memory across turns, human-in-the-loop interrupt before the Validator, and stream results to a FastAPI SSE endpoint.", stack:["LangGraph","LangChain","FastAPI","LangSmith"], difficulty:"hard" },
+            ],
+          },
+          {
+            id:"P5T4", name:"Azure OpenAI + Semantic Kernel", time:"3 days",
+            subtopics:[
+              "Semantic Kernel architecture – kernel, services, plugins",
+              "Native functions & semantic (prompt) functions as SK plugins",
+              "SK function invocation filters & prompt filters",
+              "SK memory & embeddings – text memory plugin, vector stores",
+              "Chat completion API with SK – IChatCompletionService",
+              "Planner – sequential planner vs function calling planner",
+              "Azure OpenAI integration in SK (.NET & Python SDKs)",
+              "SK with Azure AI Search for RAG pipelines",
+            ],
+            subLabs:{
+              0:{ title:"SK plugin from a .NET class", desc:"Annotate an existing OrderService method with [KernelFunction] and [Description] attributes. Register it as a plugin on the Kernel. Invoke it via plain text prompt: 'What is the status of order #12345?' and verify the kernel calls the right method." },
+              2:{ title:"Custom function invocation filter", desc:"Write an SK IFunctionInvocationFilter that: logs every function call with arguments, blocks any call to a function named 'DeleteOrder' unless the user claim 'role' = 'admin', and measures execution time. Register it globally on the Kernel." },
+            },
+            labs:[
+              { title:"AI-Powered Code Review Assistant (.NET)", desc:"Build a .NET console app using Semantic Kernel: (1) GitPlugin (native) that reads changed files from a local git diff, (2) CodeReviewPlugin (semantic) that calls Azure OpenAI GPT-4o to review each file, (3) SummaryPlugin that aggregates findings into a structured report, (4) function invocation filter that caches review results by file hash (avoid re-reviewing unchanged files), (5) sequential planner that orchestrates: get diff → review each file → summarise → post comment to GitHub PR via API.", stack:["Semantic Kernel",".NET 8","Azure OpenAI","GitHub API"], difficulty:"hard" },
+              { title:"SK RAG Pipeline with Azure AI Search", desc:"Build a customer-support bot using SK: index product documentation into Azure AI Search (vector + keyword hybrid), use SK's ITextSearch with AI Search, add a memory plugin for conversation context, expose as a .NET Web API with streaming. Compare response quality with and without the SK memory plugin.", stack:["Semantic Kernel","Azure AI Search","Azure OpenAI",".NET 8"], difficulty:"hard" },
+            ],
+          },
+          {
+            id:"P5T5", name:"Building AI Agents & Tool Use", time:"5 days",
+            subtopics:[
+              "Agent architecture – ReAct, plan-and-execute, reflection",
+              "Tool / function design best practices",
+              "Multi-agent systems – orchestrator / subagent pattern",
+              "Error handling & retry strategies in agents",
+              "Agent observability with LangSmith",
+              "Structured agent outputs & output validation",
+              "Guardrails – input validation, output filtering",
+            ],
+            subLabs:{
+              1:{ title:"Tool design exercise", desc:"Design 5 tools for a travel planning agent. For each tool write: name, description (used by the LLM to decide when to call it), parameters (with types and descriptions), return schema, and two failure modes. The descriptions must be precise enough that GPT-4o always calls the right tool." },
+              2:{ title:"Orchestrator + specialists", desc:"Build a 3-agent system: Orchestrator receives user query, routes it to either a ProductSpecialist or an OrderSpecialist sub-agent (based on intent classification), collects the response, and synthesises a final answer. Add a fallback route to a GeneralistAgent." },
+            },
+            labs:[
+              { title:"Customer Support Agent with 4 Tools", desc:"Build a production-style support agent: Tools: get_order_status(order_id), issue_refund(order_id, reason), search_faq(query), escalate_to_human(ticket_summary). Architecture: Orchestrator agent → specialist agents (OrderAgent, RefundAgent). Add: ReAct reasoning traces, Pydantic-validated tool outputs, LangSmith tracing for every run, graceful retry on tool errors (max 2 retries), and a hard time-limit fallback (if agent takes > 30s escalate automatically).", stack:["LangGraph","LangSmith","Pydantic","FastAPI"], difficulty:"hard" },
+              { title:"Reflection Agent", desc:"Build an agent that writes Python code to solve a given problem, then runs it in a sandboxed subprocess, observes the output, and reflects on whether it succeeded. If tests fail, it re-reasons and rewrites (up to 3 attempts). Track attempt history in state and stop early on success.", stack:["LangGraph","Python","subprocess"], difficulty:"hard" },
+            ],
+          },
+          {
+            id:"P5T6", name:"RAG – Retrieval Augmented Generation", time:"4 days",
+            subtopics:[
+              "Embeddings – semantic meaning & vector spaces",
+              "Vector databases – Chroma, Pinecone, pgvector, Azure AI Search",
+              "Chunking strategies – fixed, semantic, recursive, parent-child",
+              "Retrieval – similarity search, MMR, hybrid BM25+vector",
+              "Advanced RAG – reranking (Cohere), HyDE, contextual retrieval",
+              "RAG vs fine-tuning – decision framework",
+              "Indexing pipeline design – ingestion, refresh, versioning",
+            ],
+            subLabs:{
+              2:{ title:"Chunking strategy comparison", desc:"Take a 50-page PDF and chunk it 4 ways: fixed 512 tokens, fixed 256 tokens, recursive (by heading), and semantic (by embedding similarity break). Index all 4 into separate Chroma collections. Ask 10 questions and compare which chunking strategy retrieves the most relevant context. Document findings." },
+              4:{ title:"HyDE retrieval experiment", desc:"Implement HyDE (Hypothetical Document Embedding): instead of embedding the user query, ask the LLM to generate a hypothetical answer, embed that, and use it for retrieval. Compare HyDE vs direct query retrieval on 10 technical questions. Measure precision@3." },
+            },
+            labs:[
+              { title:"Advanced RAG – Technical Documentation Q&A", desc:"Build a RAG system over the .NET 8 documentation PDFs: (1) ingest pipeline: parse → chunk (parent-child) → embed (Azure OpenAI ada-002) → store in pgvector, (2) retrieval: hybrid BM25+vector search, (3) reranking with Cohere Rerank API, (4) LLM synthesis with source citations, (5) streaming response, (6) conversation memory (last 5 turns), (7) evaluate with RAGAS: faithfulness + answer relevancy on 30 QA pairs.", stack:["pgvector","Cohere Rerank","Azure OpenAI","FastAPI","RAGAS"], difficulty:"hard" },
+            ],
+          },
+          {
+            id:"P5T7", name:"LLM Evaluation", time:"2 days",
+            subtopics:[
+              "Why LLM evaluation is hard – non-determinism, subjectivity",
+              "RAGAS framework – setup, dataset format, metrics overview",
+              "Faithfulness metric – hallucination detection",
+              "Answer relevance & context recall metrics",
+              "Groundedness evaluation",
+              "LLM-as-judge pattern – prompt design, bias mitigation",
+              "Building an automated evaluation pipeline (CI/CD for AI)",
+              "Human-in-the-loop evaluation & annotation workflows",
+            ],
+            subLabs:{
+              5:{ title:"LLM-as-judge prompt design", desc:"Write a judge prompt for evaluating RAG answers on 3 criteria (correctness, completeness, conciseness) using a 1–5 scale. Test it on 5 gold answers vs 5 bad answers. Check for position bias by swapping order of response A/B. Adjust the prompt to reduce bias." },
+              6:{ title:"Evaluation CI pipeline", desc:"Add a GitHub Actions job that: loads 20 golden QA pairs from a JSON file, runs them through the RAG API, scores with RAGAS (faithfulness + answer_relevancy), and fails the pipeline if any metric drops below a threshold (faithfulness < 0.85). Post results as a PR comment." },
+            },
+            labs:[
+              { title:"Evaluation Pipeline for the RAG System", desc:"Build a standalone evaluation harness for the P5T6 RAG app: (1) create a dataset of 30 question/ground-truth/context triples, (2) run RAGAS metrics (faithfulness, answer_relevancy, context_recall, context_precision), (3) run an LLM-as-judge for overall quality (GPT-4o as judge), (4) persist results to a PostgreSQL metrics table, (5) build a FastAPI dashboard endpoint showing metric trends over time, (6) integrate into GitHub Actions as a nightly regression check.", stack:["RAGAS","LangSmith","PostgreSQL","GitHub Actions"], difficulty:"medium" },
+            ],
+          },
+          {
+            id:"P5T8", name:"MCP – Model Context Protocol", time:"3 days",
+            subtopics:[
+              "MCP architecture – hosts, clients, servers",
+              "MCP primitives – tools, resources, prompts",
+              "Building a custom MCP server in Python",
+              "MCP server in .NET (C# SDK)",
+              "Connecting MCP to Claude Desktop & agentic frameworks",
+              "Security considerations in MCP",
+            ],
+            subLabs:{
+              2:{ title:"Python MCP server with 3 tools", desc:"Build a Python MCP server exposing: get_weather(city), search_products(query, max_results), get_order_status(order_id). Connect it to Claude Desktop and verify you can call all 3 tools via natural language. Add input schema validation for each tool." },
+              3:{ title:"C# MCP server for the .NET API", desc:"Use the ModelContextProtocol .NET SDK to build an MCP server that wraps the Blog API from P2. Expose 3 resources (Posts list, Post by ID, Author profile) and 2 tools (create_post, update_post). Register it in Claude Desktop's config and test end-to-end." },
+            },
+            labs:[
+              { title:"MCP Hub – Bridge Your .NET APIs to AI", desc:"Build a production-ready MCP server that: (1) exposes all Order, Product, and Customer endpoints from the P2 API as MCP tools with typed schemas, (2) exposes paginated resource lists (orders://list, products://search), (3) includes reusable prompts for common workflows ('analyse customer order history'), (4) adds OAuth token forwarding so the MCP server uses the calling user's JWT, (5) deploy as a standalone Docker container and connect to both Claude Desktop and a LangGraph agent.", stack:["Python MCP SDK",".NET MCP SDK","FastAPI","Docker"], difficulty:"hard" },
+            ],
+          },
+          {
+            id:"P5T9", name:"AI Security & Safety", time:"2 days",
+            subtopics:[
+              "Prompt injection attacks – direct & indirect, attack vectors",
+              "Prompt injection defence – input sanitisation, instruction hierarchy",
+              "PII redaction – regex patterns, NLP-based detection, Microsoft Presidio",
+              "Content filtering – Azure Content Safety API, category thresholds",
+              "Output guardrails – NeMo Guardrails, Guardrails AI",
+              "Fallback strategies – graceful degradation, default responses",
+              "Jailbreak patterns & mitigation",
+              "AI system security threat modelling (STRIDE for LLMs)",
+            ],
+            subLabs:{
+              0:{ title:"Prompt injection red team", desc:"Attempt 5 prompt injection attacks on the customer support agent (P5T5): role override, indirect injection via tool output, context stuffing, separator tricks, and a multilingual bypass. Document which attacks succeed. Then fix each one." },
+              2:{ title:"PII redaction pipeline", desc:"Use Microsoft Presidio to scan 50 sample customer support messages. Detect and redact: email, phone, credit card, SSN, name, and address entities. Verify no PII reaches the LLM. Log redaction stats (entity type counts) per request." },
+            },
+            labs:[
+              { title:"Secure Agent with Full Guardrail Stack", desc:"Harden the P5T5 customer support agent with: (1) input guardrail using Guardrails AI (block injection patterns, validate query intent), (2) Microsoft Presidio PII scan and redact before every LLM call, (3) Azure Content Safety check on all user inputs, (4) output guardrail that blocks responses containing phone numbers or emails, (5) graceful fallback: if any guardrail triggers, return a safe canned response instead of an error, (6) threat model the entire agent system using STRIDE and document mitigations.", stack:["Guardrails AI","Presidio","Azure Content Safety","LangGraph"], difficulty:"hard" },
+            ],
+          },
+          {
+            id:"P5T10", name:"Production-Grade Agentic Systems", time:"4 days",
+            subtopics:[
+              "Agent state management & persistence (Redis, DB-backed checkpointing)",
+              "Async task queues for long-running agents (Celery / ARQ)",
+              "Monitoring – latency, cost, token usage, error rates (Prometheus + Grafana)",
+              "Prompt version control & A/B testing framework",
+              "Multi-tenant agent isolation",
+              "Rate limiting & cost guardrails per user/tenant",
+              "Agentic system design patterns for interviews",
+            ],
+            subLabs:{
+              2:{ title:"Agent metrics dashboard", desc:"Instrument the research agent (P5T3) with Prometheus counters: requests_total, llm_tokens_used (by model), tool_calls_total (by tool name), errors_total. Run a 100-request load test and view the Grafana dashboard. Set an alert if error rate > 5%." },
+              3:{ title:"Prompt A/B test", desc:"Implement a simple A/B framework: 50% of requests use prompt variant A, 50% use variant B. Log variant, latency, token count, and a quality score (LLM-as-judge) to PostgreSQL. After 200 requests, run a statistical significance test to declare a winner." },
+            },
+            labs:[
+              { title:"Production Research Agent Platform", desc:"Wrap the P5T3 LangGraph research agent into a full production service: (1) FastAPI async endpoint that enqueues jobs via Celery + Redis, (2) job polling endpoint with status (queued/running/done/failed), (3) Redis-backed LangGraph checkpointing for resumable agents, (4) Prometheus metrics (latency, tokens, cost, errors), (5) per-user rate limiting (5 runs/day) enforced in Redis, (6) per-tenant cost guardrail (block if monthly spend > $50), (7) prompt version stored in DB — allow switching via config flag.", stack:["Celery","Redis","Prometheus","Grafana","LangGraph","FastAPI"], difficulty:"hard" },
+            ],
+          },
+        ],
+      },
+      {
+        id:"P6", name:"Interview Combat Prep", weeks:"W19–21", color:"#E24B4A", bg:"rgba(226,75,74,0.1)",
+        topics:[
+          {
+            id:"P6T1", name:"DSA – SDE2 Level", time:"6 days",
+            subtopics:[
+              "Arrays, strings, sliding window, two pointers",
+              "Hash maps & sets – frequency patterns",
+              "Trees – BFS, DFS, LCA, serialisation",
+              "Graphs – BFS/DFS, Dijkstra, topological sort, union-find",
+              "Dynamic programming – 1D, 2D, memoisation, tabulation",
+              "Heaps & priority queues",
+              "SDE2 focus: medium-hard LC; avoid brute-force LC-hard grind",
+            ],
+            subLabs:{
+              0:{ title:"Sliding window set", desc:"Solve: longest substring without repeating chars, minimum window substring, max sum subarray of size k, longest subarray with sum ≤ k. For each: write brute force first, then optimise to O(n)." },
+              4:{ title:"DP pattern recognition", desc:"Categorise 10 DP problems by pattern: 1D linear, 1D with 2 prev states, 2D grid, knapsack, interval. Solve one from each category. Write a 'why is this DP?' explanation for each." },
+            },
+            labs:[
+              { title:"30 Targeted LeetCode Problems", desc:"Solve 30 hand-picked mediums (6/day): Day 1 – arrays + two-pointers (6 problems), Day 2 – hashmaps + strings (6), Day 3 – trees (6), Day 4 – graphs (6), Day 5 – DP (6). Rules: 20-min timer per problem. If stuck at 20 min, read the hint only. After each: write time complexity, space complexity, and one alternative approach in comments.", stack:["Any language","LeetCode"], difficulty:"hard" },
+            ],
+          },
+          {
+            id:"P6T2", name:"System Design Mock Drills", time:"4 days",
+            subtopics:[
+              "Design WhatsApp / Chat system",
+              "Design YouTube / Video streaming platform",
+              "Design Uber / Ride-sharing service",
+              "Design a payment gateway",
+              "Design a real-time leaderboard",
+              "Presenting your design – whiteboarding confidence",
+              "Handling interviewer pushback & pivots gracefully",
+            ],
+            labs:[
+              { title:"6 Timed Design Sessions", desc:"One 45-minute design session per day (solo or with a peer interviewer). Strict format: 5 min clarify → 5 min estimate → 15 min HLD → 15 min LLD → 5 min failure/scale discussion. Record each session. After each, self-score on 5 rubric dimensions: requirements coverage, scale reasoning, data model depth, failure handling, communication clarity. Improve weak dimensions the next day.", stack:["Whiteboard / Excalidraw"], difficulty:"hard" },
+            ],
+          },
+          {
+            id:"P6T3", name:"Agentic AI Design Questions", time:"2 days",
+            subtopics:[
+              "Design a RAG-based customer support system",
+              "Design a multi-agent code review pipeline",
+              "Scale an agent system to 10k concurrent users",
+              "Handle hallucinations in production agents",
+              "Agent evaluation & monitoring strategy",
+              "When NOT to use LLMs/agents – cost-benefit reasoning",
+            ],
+            labs:[
+              { title:"10 Agentic Design Written Answers", desc:"Write a structured 400-word answer + architecture diagram for each of 6 questions above plus 4 more: (7) Design an AI email triage system, (8) How to A/B test prompts in production, (9) How to implement multi-tenant agent isolation with different LLM models per tenant, (10) Design a self-healing agent that detects its own errors. Each answer must include: architecture diagram, 3 trade-offs, failure modes, and scalability considerations.", stack:["Written","Excalidraw"], difficulty:"medium" },
+            ],
+          },
+          {
+            id:"P6T4", name:"Behavioral & Leadership (STAR)", time:"2 days",
+            subtopics:[
+              "STAR method mastery",
+              "SDE2-specific themes – ownership, ambiguity, cross-team impact",
+              "Stories: technical disagreement, failure recovery, mentoring",
+              "Compensation & offer negotiation tactics",
+              "Questions to ask interviewers",
+              "Common traps in behavioural rounds",
+            ],
+            labs:[
+              { title:"Story Bank – 8 STAR Stories", desc:"Write and rehearse one story for each theme: (1) Led a technical decision despite disagreement, (2) Failure you caused + recovery, (3) Mentored a junior colleague, (4) Delivered under ambiguity with no clear requirements, (5) Cross-team collaboration with conflict, (6) Performance/scale improvement you owned, (7) Said no to a stakeholder (with reason), (8) Project you are most proud of. Each story: 2-min spoken version + 30-word written summary. Record yourself. Review: does it show SDE2-level ownership?", stack:["Written + recorded"], difficulty:"medium" },
+            ],
+          },
+          {
+            id:"P6T5", name:"Full Mock Interview Week", time:"5 days",
+            subtopics:[
+              "Day 1: DSA mock (45 min) + debrief",
+              "Day 2: System design mock (60 min) + debrief",
+              "Day 3: Agentic AI deep-dive mock (45 min)",
+              "Day 4: Behavioural round (30 min) + debrief",
+              "Day 5: Full loop simulation (all rounds back-to-back)",
+            ],
+            labs:[
+              { title:"Full Interview Loop Simulation", desc:"Partner with a peer for a complete 4-round mock loop (Day 5): Round 1 – DSA (2 medium problems, 45 min), Round 2 – System design (design a ride-sharing system, 60 min), Round 3 – Agentic AI deep-dive (design a production RAG system and answer 3 follow-ups, 45 min), Round 4 – Behavioral (30 min, STAR). Record all rounds. Debrief using a structured rubric. Fix the top 3 weaknesses before real interviews.", stack:["Peer interview","Recorded"], difficulty:"hard" },
+            ],
+          },
+        ],
+      },
+    ];
+
+    /* ═══════════════════════════ helpers ═══════════════════════════ */
+    const allTopics = roadmap.flatMap(p =>
+      p.topics.map(t => ({ ...t, phaseId: p.id, phaseName: p.name, phaseColor: p.color }))
+    );
+    function getNext(done) {
+      for (const t of allTopics) if (!done[t.id]?.topic) return t;
+      return null;
+    }
+
+    /* ═══════════════════════════ sub-components ═══════════════════════════ */
+    function Stats({ done }) {
+      const total   = allTopics.length;
+      const totalSb = allTopics.reduce((s, t) => s + t.subtopics.length, 0);
+      const doneTp  = allTopics.filter(t => done[t.id]?.topic).length;
+      const doneSb  = allTopics.reduce((s, t) => s + (done[t.id]?.subs?.length || 0), 0);
+      const pct     = Math.round((doneTp / total) * 100);
+      return (
+        <div style={{ marginBottom:"1.5rem" }}>
+          <div style={{ display:"flex", gap:10, marginBottom:10, flexWrap:"wrap" }}>
+            {[{ label:"Topics done", val:`${doneTp}/${total}` }, { label:"Subtopics done", val:`${doneSb}/${totalSb}` }, { label:"Overall", val:`${pct}%` }].map(s => (
+              <div key={s.label} style={{ background:"var(--color-background-secondary)", borderRadius:8, padding:"8px 14px", flex:1, minWidth:90 }}>
+                <div style={{ fontSize:11, color:"var(--color-text-secondary)", marginBottom:2 }}>{s.label}</div>
+                <div style={{ fontSize:20, fontWeight:500 }}>{s.val}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ background:"var(--color-background-secondary)", borderRadius:4, height:7, overflow:"hidden" }}>
+            <div style={{ height:"100%", width:`${pct}%`, background:"linear-gradient(90deg,#1D9E75,#3B8BD4,#00A4EF,#7F77DD,#EF9F27,#E24B4A)", borderRadius:4, transition:"width 0.4s" }} />
+          </div>
+        </div>
+      );
+    }
+
+    function LabCard({ lab, color }) {
+      return (
+        <div style={{ background:"var(--color-background-primary)", border:`1px solid ${color}40`, borderRadius:10, padding:"10px 13px", marginBottom:8 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:6, flexWrap:"wrap" }}>
+            <span style={{ fontSize:13 }}>🔬</span>
+            <span style={{ fontSize:12, fontWeight:600, flex:1 }}>{lab.title}</span>
+            <span style={{ fontSize:10, fontWeight:600, padding:"2px 8px", borderRadius:10, background:diffBg[lab.difficulty], color:diffColor[lab.difficulty] }}>{lab.difficulty}</span>
+          </div>
+          <p style={{ fontSize:12, color:"var(--color-text-secondary)", lineHeight:1.6, margin:0 }}>{lab.desc}</p>
+          {lab.stack?.length > 0 && (
+            <div style={{ display:"flex", gap:5, marginTop:8, flexWrap:"wrap" }}>
+              {lab.stack.map(s => <span key={s} style={{ fontSize:10, padding:"2px 7px", borderRadius:6, background:"var(--color-background-secondary)", color:"var(--color-text-secondary)" }}>{s}</span>)}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* ═══════════════════════════ MAIN APP ═══════════════════════════ */
+    function App() {
+      const [done,   setDone]   = useState({});
+      const [open,   setOpen]   = useState({});
+      const [loaded, setLoaded] = useState(false);
+
+      useEffect(() => {
+        try { 
+          const r = localStorage.getItem(STORAGE_KEY); 
+          if (r) setDone(JSON.parse(r)); 
+        } catch (_) {}
+        setLoaded(true);
+      }, []);
+
+      const persist = (next) => { 
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch (_) {} 
+      };
+
+      const toggleTopic = (tid) => {
+        const next = { ...done };
+        const t = allTopics.find(x => x.id === tid);
+        next[tid] = next[tid]?.topic ? { topic:false, subs:[] } : { topic:true, subs:t.subtopics.map((_,i)=>i) };
+        setDone(next); persist(next);
+      };
+
+      const toggleSub = (tid, idx) => {
+        const next = { ...done };
+        const cur  = next[tid] || { topic:false, subs:[] };
+        const subs = cur.subs.includes(idx) ? cur.subs.filter(i=>i!==idx) : [...cur.subs, idx];
+        const t    = allTopics.find(x => x.id === tid);
+        next[tid]  = { topic: subs.length === t.subtopics.length, subs };
+        setDone(next); persist(next);
+      };
+
+      const nextTopic = getNext(done);
+
+      if (!loaded) return <div style={{ padding:"2rem", color:"var(--color-text-secondary)", fontSize:14 }}>Loading your progress…</div>;
+
+      return (
+        <div style={{ padding:"1rem 0" }}>
+          <h2 style={{ fontSize:22, fontWeight:600, marginBottom:4, marginTop:0 }}>SDE2 Prep Tracker</h2>
+          <div style={{ fontSize:13, color:"var(--color-text-secondary)", marginBottom:4 }}>6 phases · 21 weeks · .NET Web API + Azure Cloud + Python Agentic AI</div>
+          <div style={{ fontSize:12, color:"var(--color-text-tertiary)", marginBottom:"1.2rem" }}>Click phase → expand topics → expand topic to see subtopics + 🔬 labs</div>
+          <Stats done={done} />
+
+          {nextTopic && (
+            <div style={{ border:"1px solid var(--color-border-secondary)", borderRadius:10, padding:"12px 14px", marginBottom:"1.2rem", background:"var(--color-background-secondary)", display:"flex", alignItems:"center", gap:10 }}>
+              <span style={{ fontSize:20 }}>👉</span>
+              <div>
+                <div style={{ fontSize:11, color:"var(--color-text-secondary)", marginBottom:2, textTransform:"uppercase", fontWeight:"bold" }}>Up next</div>
+                <div style={{ fontSize:14, fontWeight:600 }}>{nextTopic.name}</div>
+                <div style={{ fontSize:12, color:"var(--color-text-secondary)" }}>{nextTopic.phaseName}</div>
+              </div>
+            </div>
+          )}
+
+          {roadmap.map(phase => {
+            const phaseDone  = phase.topics.every(t => done[t.id]?.topic);
+            const phaseCount = phase.topics.filter(t => done[t.id]?.topic).length;
+            const isPhaseOpen = open[phase.id];
+
+            return (
+              <div key={phase.id} style={{ marginBottom:16, border:"1px solid var(--color-border-tertiary)", borderRadius:12, overflow:"hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
+                {/* phase header */}
+                <div onClick={()=>setOpen(o=>({...o,[phase.id]:!o[phase.id]}))} style={{ display:"flex", alignItems:"center", gap:12, padding:"14px 16px", cursor:"pointer", background:"var(--color-background-primary)", userSelect:"none" }}>
+                  <div style={{ width:32, height:32, borderRadius:"50%", background:phase.bg, color:phase.color, display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, fontWeight:600, flexShrink:0 }}>
+                    {phaseDone ? "✓" : phase.id}
+                  </div>
+                  <div style={{ flex:1 }}>
+                    <div style={{ fontSize:15, fontWeight:600 }}>{phase.name}</div>
+                    <div style={{ fontSize:12, color:"var(--color-text-secondary)", marginTop:2 }}>{phase.weeks} · {phaseCount}/{phase.topics.length} topics</div>
+                  </div>
+                  <div style={{ width:60, height:6, background:"var(--color-background-secondary)", borderRadius:3, overflow:"hidden" }}>
+                    <div style={{ height:"100%", width:`${(phaseCount/phase.topics.length)*100}%`, background:phase.color, borderRadius:3, transition:"width 0.3s ease" }} />
+                  </div>
+                  <span style={{ fontSize:12, color:"var(--color-text-tertiary)", display:"inline-block", transition:"transform 0.2s", transform:isPhaseOpen?"rotate(180deg)":"none" }}>▼</span>
+                </div>
+
+                {/* topics */}
+                {isPhaseOpen && (
+                  <div style={{ borderTop:"1px solid var(--color-border-tertiary)" }}>
+                    {phase.topics.map(topic => {
+                      const td = done[topic.id] || { topic:false, subs:[] };
+                      const isTopicOpen = open[topic.id];
+                      const labCount = topic.labs?.length || 0;
+
+                      return (
+                        <div key={topic.id} style={{ borderBottom:"1px solid var(--color-border-tertiary)" }}>
+                          {/* topic row */}
+                          <div style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 16px 12px 60px", cursor:"pointer", background:isTopicOpen?"var(--color-background-secondary)":"transparent", userSelect:"none" }}
+                            onClick={()=>setOpen(o=>({...o,[topic.id]:!o[topic.id]}))}>
+                            <div onClick={e=>{e.stopPropagation();toggleTopic(topic.id);}}
+                              style={{ width:22, height:22, borderRadius:6, border:`2px solid ${td.topic?phase.color:"var(--color-border-secondary)"}`, background:td.topic?phase.color:"transparent", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, cursor:"pointer", transition:"all 0.15s" }}>
+                              {td.topic && <span style={{ color:"#fff", fontSize:14, lineHeight:1 }}>✓</span>}
+                            </div>
+                            <div style={{ flex:1 }}>
+                              <div style={{ fontSize:14, fontWeight:500, textDecoration:td.topic?"line-through":"none", color:td.topic?"var(--color-text-secondary)":"var(--color-text-primary)" }}>{topic.name}</div>
+                              <div style={{ fontSize:12, color:"var(--color-text-tertiary)", marginTop:3 }}>
+                                ⏱ {topic.time} · {td.subs.length}/{topic.subtopics.length} subtopics · 🔬 {labCount} lab{labCount!==1?"s":""}
+                              </div>
+                            </div>
+                            <span style={{ fontSize:11, color:"var(--color-text-tertiary)", transition:"transform 0.2s", transform:isTopicOpen?"rotate(180deg)":"none" }}>▼</span>
+                          </div>
+
+                          {/* expanded: subtopics + sub-labs + labs */}
+                          {isTopicOpen && (
+                            <div style={{ padding:"10px 16px 20px 94px" }}>
+                              {/* subtopics */}
+                              {topic.subtopics.map((sub, idx) => {
+                                const subDone = td.subs.includes(idx);
+                                const subLab = topic.subLabs?.[idx];
+                                return (
+                                  <div key={idx}>
+                                    <div onClick={()=>toggleSub(topic.id,idx)} style={{ display:"flex", alignItems:"flex-start", gap:10, padding:"6px 0", cursor:"pointer", userSelect:"none" }}>
+                                      <div style={{ marginTop:4, width:16, height:16, borderRadius:4, border:`1.5px solid ${subDone?phase.color:"var(--color-border-secondary)"}`, background:subDone?phase.color:"transparent", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"all 0.15s" }}>
+                                        {subDone && <span style={{ color:"#fff", fontSize:11, lineHeight:1, fontWeight:"bold" }}>✓</span>}
+                                      </div>
+                                      <span style={{ fontSize:13, lineHeight:1.5, color:subDone?"var(--color-text-tertiary)":"var(--color-text-secondary)", textDecoration:subDone?"line-through":"none" }}>{sub}</span>
+                                    </div>
+                                    {/* inline sub-lab */}
+                                    {subLab && (
+                                      <div style={{ marginLeft:26, marginBottom:8, marginTop:4, padding:"8px 12px", background:"var(--color-background-secondary)", borderLeft:`3px solid ${phase.color}60`, borderRadius:"0 8px 8px 0" }}>
+                                        <div style={{ fontSize:11, fontWeight:700, color:phase.color, marginBottom:4, textTransform:"uppercase" }}>🧪 Mini exercise</div>
+                                        <div style={{ fontSize:12, fontWeight:600, marginBottom:3 }}>{subLab.title}</div>
+                                        <div style={{ fontSize:12, color:"var(--color-text-secondary)", lineHeight:1.5 }}>{subLab.desc}</div>
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })}
+
+                              {/* lab projects */}
+                              {topic.labs?.length > 0 && (
+                                <div style={{ marginTop:20 }}>
+                                  <div style={{ fontSize:12, fontWeight:700, color:"var(--color-text-secondary)", marginBottom:10, display:"flex", alignItems:"center", gap:6, textTransform:"uppercase" }}>
+                                    <span>🔬</span> Hands-On Project{topic.labs.length>1?"s":""}
+                                  </div>
+                                  {topic.labs.map((lab,i) => <LabCard key={i} lab={lab} color={phase.color} />)}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {!nextTopic && (
+            <div style={{ textAlign:"center", padding:"3rem", fontSize:16, color:"var(--color-text-secondary)", background:"var(--color-background-secondary)", borderRadius:12 }}>
+              🎉 All topics complete — you are interview-ready!
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
